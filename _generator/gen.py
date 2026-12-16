@@ -260,7 +260,7 @@ def prices():
 </div>'''
     offers = {"@context":"https://schema.org","@type":"OfferCatalog","name":"Bus rental Croatia – route prices","itemListElement":[{"@type":"Offer","name":f'{r["a"]} → {r["b"]}',"price":r["zt"],"priceCurrency":"EUR","seller":{"@id":DOMAIN+"/#business"}} for r in ROUTES]}
     page("prices.html","Bus Rental Croatia Prices – Fixed Fares for 60+ Routes",
-         "Published bus and van rental prices in Croatia: fixed fares from Zagreb to Split, Dubrovnik, Plitvice, Ljubljana, Budapest, airports and islands. Driver, fuel and tolls included.",
+         "Bus and van rental prices in Croatia: fixed fares from Zagreb to Split, Dubrovnik, Plitvice, Ljubljana, Budapest and airports. Driver, fuel and tolls included.",
          body, "prices.html", lj+ld(offers), prio="0.9")
 
 # ---------------- FLEET + VEHICLES ----------------
@@ -297,7 +297,7 @@ def fleet():
 {faq_html(faq)}</article>
 {related(others, "Other vehicles")}</div>'''
         page(v["slug"]+".html", f'{v["kw"]} with Driver – {v["seats"][0].upper()+v["seats"][1:]}',
-             f'{v["kw"]}: rent a {v["name"]} with {v["seats"]} and a professional driver. Fixed prices, airport transfers, tours and trips across Croatia.',
+             f'{v["kw"]}: rent a {v["name"]} with {v["seats"]} and a professional driver. Fixed prices for transfers and tours across Croatia.',
              body, "fleet.html", lj+faq_ld(faq), og_img="images/"+v["img"], prio="0.8")
 
 # ---------------- SERVICES ----------------
@@ -307,7 +307,7 @@ def services():
 <p class="big">Airport transfers, private drivers, weddings, conferences, school trips, sports teams, cruise groups and tours. Every service comes with a professional driver and a fixed price.</p>
 <div class="grid3">{"".join(card(s["slug"]+".html", s["img"], s["nav"], esc(s["lead"][:130]).rsplit(" ",1)[0]+"…") for s in S)}</div></div>'''
     page("services.html","Bus Rental Services Croatia – Transfers, Tours, Weddings, Events",
-         "All bus rental services in Croatia: airport transfers, private driver, van with driver, weddings, corporate events, school trips, sports teams, cruise groups and tours.",
+         "Bus rental services in Croatia: airport transfers, private driver, van with driver, weddings, corporate events, school trips, sports teams and tours.",
          body, "services.html", lj, prio="0.8")
     for s in S:
         lj, bc = crumbs([("index.html","Home"),("services.html","Services"),(s["slug"]+".html", s["nav"])])
