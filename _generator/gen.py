@@ -8,8 +8,17 @@ from content_services import S, G
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 TODAY = "2026-12-16"
 PAGES = []  # (filename, priority)
+IMAGES = {}  # filename -> [(src, title)]
+GA_ID = ""  # set GA4 measurement ID, e.g. G-XXXXXXX
 
 def esc(s): return html.escape(s, quote=True)
+SMALL = {"a","an","and","or","for","to","from","in","of","the","with","by","on","at","per"}
+def tcase(t):
+    out=[]
+    for i,w in enumerate(t.split(" ")):
+        if i>0 and w.lower() in SMALL: out.append(w.lower()); continue
+        out.append("-".join(p[:1].upper()+p[1:] if p else p for p in w.split("-")))
+    return " ".join(out)
 def eur(n): return f"€{n:,}"
 def url(fn): return DOMAIN + "/" + ("" if fn == "index.html" else fn)
 
@@ -71,6 +80,13 @@ fetch('FORMURL',{method:'POST',headers:{'Content-Type':'application/json','Accep
 </script>'''.replace("WAURL", WA).replace("FORMURL", FORM_ENDPOINT).replace("PHONE", PHONE)
 
 def page(fn, title, desc, body, active=None, extra_ld="", og_img="images/coach-rental-croatia-hero.webp", prio="0.6", hero=None):
+    GA = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");</script>') if GA_ID else ""
+    wp = {"@context":"https://schema.org","@type":"WebPage","@id":url(fn)+"#webpage","url":url(fn),"name":title,"description":desc,"inLanguage":"en",
+          "isPartOf":{"@type":"WebSite","@id":DOMAIN+"/#website","url":DOMAIN+"/","name":BRAND,"publisher":{"@id":DOMAIN+"/#business"}},
+          "primaryImageOfPage":{"@type":"ImageObject","url":DOMAIN+"/"+og_img,"width":1600,"height":900},"image":DOMAIN+"/"+og_img}
+    extra_ld = ld(wp) + extra_ld
+    title = tcase(title)
+    PRE = f'<link rel="preload" as="image" href="{og_img}" fetchpriority="high">' if hero and og_img in hero else ''
     nav = "".join(f'<li><a href="{f}"{" class=on" if f==active else ""}>{n}</a></li>' for f,n in NAV)
     canonical = url(fn)
     robots = "noindex,follow" if fn == "404.html" else "index,follow,max-image-preview:large"
@@ -86,7 +102,11 @@ def page(fn, title, desc, body, active=None, extra_ld="", og_img="images/coach-r
 <meta property="og:type" content="website"><meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canonical}"><meta property="og:image" content="{DOMAIN}/{og_img}"><meta property="og:locale" content="en_GB">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="{esc(title)}"><meta property="og:image:type" content="image/webp">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{DOMAIN}/{og_img}">
+<link rel="alternate" hreflang="en" href="{canonical}"><link rel="alternate" hreflang="x-default" href="{canonical}">
+{PRE}
+{GA}
 <meta name="geo.region" content="HR"><meta name="geo.placename" content="Croatia">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,6 +133,12 @@ def page(fn, title, desc, body, active=None, extra_ld="", og_img="images/coach-r
 {JS}
 </body>
 </html>'''
+    doc = doc.replace('href="index.html"', 'href="/"')
+    import re as _re
+    imgs = []
+    for m in _re.finditer(r'<img src="(images/[^"]+)" alt="([^"]*)"', doc):
+        if m.group(1) not in [i[0] for i in imgs]: imgs.append((m.group(1), m.group(2)))
+    IMAGES[fn] = imgs
     with open(os.path.join(OUT, fn), "w") as fh: fh.write(doc)
     PAGES.append((fn, prio))
 
@@ -261,7 +287,7 @@ def fleet():
 {extra}
 {faq_html(faq)}</article>
 {related(others, "Other vehicles")}</div>'''
-        page(v["slug"]+".html", f'{v["kw"]} – {v["name"]} with Driver ({v["seats"]})',
+        page(v["slug"]+".html", f'{v["kw"]} with Driver – {v["seats"][0].upper()+v["seats"][1:]}',
              f'{v["kw"]}: rent a {v["name"]} with {v["seats"]} and a professional driver. Fixed prices, airport transfers, tours and trips across Croatia.',
              body, "fleet.html", lj+faq_ld(faq), og_img="images/"+v["img"], prio="0.8")
 
@@ -361,10 +387,11 @@ def routes():
 <h2>Local tip</h2><p>{esc(x["tip"])}</p>
 <h2>Book this transfer</h2><p>Send us the date, the time and the number of passengers. <a href="contact.html?from={r["a"]}&amp;to={r["b"]}">Request a quote for {esc(name)} →</a></p>
 {faq_html(faq)}</article>{related(others, "Other routes")}</div>'''
+        himg = "minibus-adriatic-coast-croatia.webp" if r["b"] in ("Split","Dubrovnik","Makarska","Zadar","Opatija","Krk","Rovinj","Pula","Poreč","Rijeka") else "coach-rental-croatia-hero.webp"
         lead = f'Private bus, minibus and van transfer from {esc(r["a"])} to {esc(r["b"])} with a professional driver. {r["t"].capitalize()}, from {eur(r["zt"])} per vehicle.'
         page(r["slug"]+".html", f'{name} Transfer – Private Bus & Van from {eur(r["zt"])}',
              f'{name} by private bus, minibus or van with driver. {r["t"].capitalize()}, about {r["km"]} km, from {eur(r["zt"])} per vehicle. Fixed price incl. fuel and tolls.',
-             body, "prices.html", lj+trip+faq_ld(faq), prio="0.7", hero=phero(f'{esc(r["a"])} to {esc(r["b"])} transfer', lead, "minibus-adriatic-coast-croatia.webp" if r["b"] in ("Split","Dubrovnik","Makarska","Zadar","Opatija","Krk","Rovinj","Pula","Poreč","Rijeka") else "coach-rental-croatia-hero.webp", "Route"))
+             body, "prices.html", lj+trip+faq_ld(faq), og_img="images/"+himg, prio="0.7", hero=phero(f'{esc(r["a"])} to {esc(r["b"])} transfer', lead, himg, "Route"))
 
 # ---------------- GUIDES ----------------
 def guides():
@@ -452,10 +479,11 @@ def html_sitemap():
 home(); prices(); fleet(); services(); destinations(); routes(); guides(); misc(); html_sitemap()
 
 with open(os.path.join(OUT,"sitemap.xml"),"w") as fh:
-    fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n')
     for fn, pr in PAGES:
         if fn == "404.html": continue
-        fh.write(f"  <url><loc>{url(fn)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n")
+        im = "".join(f"<image:image><image:loc>{DOMAIN}/{src}</image:loc></image:image>" for src,_ in IMAGES.get(fn, [])[:10])
+        fh.write(f"  <url><loc>{url(fn)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority>{im}</url>\n")
     fh.write("</urlset>\n")
 with open(os.path.join(OUT,"robots.txt"),"w") as fh:
     fh.write(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
