@@ -70,14 +70,23 @@ def footer():
 
 LOGO = '<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0b4f6c"/><path d="M8 25V13a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v12" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M8 19h24" stroke="#fff" stroke-width="2.4"/><circle cx="14" cy="28" r="2.6" fill="#f2b33d"/><circle cx="26" cy="28" r="2.6" fill="#f2b33d"/><path d="M5 33c5-3 10 3 15 0s10 3 15 0" stroke="#f2b33d" stroke-width="2" fill="none"/></svg><span class="wm"><span class="name">Bus Rental <em>Croatia</em></span><span class="sub">coach · minibus · van with driver</span></span>'
 
-JS = '''<script>
+JS = """<script>
 var b=document.querySelector('.menu-btn');b.addEventListener('click',function(){var o=document.body.classList.toggle('nav-open');b.setAttribute('aria-expanded',o)});
 var f=document.getElementById('quoteForm');if(f){var p=new URLSearchParams(location.search);['from','to','pax','vehicle'].forEach(function(k){var e=f.querySelector('[name="'+k+'"]');if(e&&p.get(k))e.value=p.get(k)});
-f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f),st=document.getElementById('formStatus');
+var st=document.getElementById('formStatus'),btn=f.querySelector('button[value=mail]');
+function say(t,c){st.textContent=t;st.className='fstatus'+(c?' '+c:'')}
+function post(u,o,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);return fetch(u,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(o),signal:c.signal}).finally(function(){clearTimeout(t)})}
+f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f);
 if(e.submitter&&e.submitter.value==='wa'){var t='Bus rental request (bus-rental-croatia.com)%0A';d.forEach(function(v,k){if(v&&k[0]!=='_')t+=k+': '+encodeURIComponent(v)+'%0A'});location.href='WAURL?text='+t;return}
-var o={};d.forEach(function(v,k){o[k]=v});st.textContent='Sending…';st.className='fstatus';
-fetch('FORMURL',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(j.success==='true'||j.success===true){f.reset();st.textContent='Thank you, your request has been sent. We will reply with a fixed price shortly.';st.className='fstatus ok'}else throw 0}).catch(function(){st.textContent='Sending failed. Please call or WhatsApp PHONE.';st.className='fstatus err'})})}
-</script>'''.replace("WAURL", WA).replace("FORMURL", FORM_ENDPOINT).replace("PHONE", PHONE)
+var o={};d.forEach(function(v,k){o[k]=String(v).trim()});o.page=location.href;
+if(!o.name){say('Please enter your name.','err');f.name.focus();return}
+if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(o.email||'')){say('Please enter a valid e-mail address so we can send you the price.','err');f.email.focus();return}
+btn.disabled=true;say('Sending…');
+post('/api/quote',o,15000).then(function(r){if(r.ok)return true;if(r.status===503)return post('FORMURL',Object.assign({_subject:'New request – bus-rental-croatia.com',_template:'table'},o),15000).then(function(r2){return r2.json().then(function(j){return j.success===true||j.success==='true'})});return false})
+.then(function(ok){if(!ok)throw 0;f.reset();say('Thank you! Your request has been sent. We will reply with a fixed price shortly.','ok')})
+.catch(function(){say('Sorry, the request could not be sent. Please call or WhatsApp PHONE, or e-mail EMAIL.','err')})
+.finally(function(){btn.disabled=false})})}
+</script>""".replace("WAURL", WA).replace("FORMURL", FORM_ENDPOINT).replace("PHONE", PHONE).replace("EMAIL", EMAIL)
 
 def page(fn, title, desc, body, active=None, extra_ld="", og_img="images/coach-rental-croatia-hero.webp", prio="0.6", hero=None):
     GA = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{GA_ID}");</script>') if GA_ID else ""
