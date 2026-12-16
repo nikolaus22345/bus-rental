@@ -1,5 +1,5 @@
 /* Bus Rental Croatia – Adriatic blue, sunny amber, clean sans */
-:root{--sea:#0b4f6c;--sea2:#083a50;--sky:#e8f2f6;--sun:#f2b33d;--ink:#122027;--ink2:#3d4b52;--muted:#6b7a81;--line:#dbe5ea;--bg:#fbfcfd;--r:10px}
+:root{--sea:#0b4f6c;--sea2:#083a50;--sky:#e8f2f6;--sun:#f2b33d;--ink:#122027;--ink2:#3d4b52;--muted:#5d6b72;--line:#dbe5ea;--bg:#fbfcfd;--r:10px}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
 img{max-width:100%;height:auto;display:block}a{color:var(--sea)}
@@ -20,7 +20,7 @@ header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);bo
 .menu-btn{display:none;background:none;border:0;width:44px;height:44px;cursor:pointer;padding:10px}.menu-btn span{display:block;height:2px;background:var(--ink);margin:5px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--sea);color:#fff!important;font:600 15.5px Inter,Arial,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:background .2s,transform .2s}
 .btn:hover{background:var(--sea2);transform:translateY(-1px)}.btn.sm{min-height:40px;padding:0 18px;font-size:14.5px}
-.btn.wa{background:#1f8f4e}.btn.wa:hover{background:#17733e}.btn.ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5)}
+.btn.wa{background:#177a42}.btn.wa:hover{background:#11622f}.btn.ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5)}
 .hero,.phero{position:relative;color:#fff;background:var(--sea2);overflow:hidden;display:flex;align-items:flex-end}
 .hero{min-height:min(88vh,740px)}.phero{min-height:420px}
 .hero>img,.phero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -79,7 +79,7 @@ ul.ticks{list-style:none;padding:0}ul.ticks li{padding-left:28px;position:relati
 .cta-b{display:flex;gap:12px;flex-wrap:wrap}.cta .btn:not(.wa){background:var(--sun);color:var(--ink)!important}
 footer.site{background:#071f2b;color:#a9c0ca;font-size:14.5px;padding:60px 0 0}
 .fgrid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
-footer h4{color:#fff;font-size:15px;margin-bottom:12px}footer ul{list-style:none;margin:0;padding:0}footer li{margin:5px 0}
+footer h3{color:#fff;font-size:15px;margin-bottom:12px}footer ul{list-style:none;margin:0;padding:0}footer li{margin:5px 0}
 footer a{color:#d3e3ea;text-decoration:none}footer a:hover{color:var(--sun)}.fabout p{margin:16px 0 0}
 .fbot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid #16394a;margin-top:44px;padding:20px 0;font-size:13.5px}
 .contact{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:50px;align-items:start}
@@ -96,3 +96,5 @@ footer a{color:#d3e3ea;text-decoration:none}footer a:hover{color:var(--sun)}.fab
  .grid3,.steps ol,.smap{grid-template-columns:1fr 1fr}.two,.contact,.intro2{grid-template-columns:1fr}.related{position:static}}
 @media(max-width:640px){body{font-size:16px}.grid3,.steps ol,.smap,.qform{grid-template-columns:1fr}.vstrip{grid-template-columns:1fr 1fr}
  .qbar{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}.hcta{display:none}.topline .wrap span:first-child{display:none}.hero{min-height:auto}}
+.content p a,.two article li a,.faq a,.note a{text-decoration:underline;text-underline-offset:2px}
+.fabout p a{text-decoration:underline}

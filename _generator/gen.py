@@ -57,7 +57,7 @@ CTA = f'''<section class="cta"><div class="wrap"><div><h2>Tell us where your gro
 <div class="cta-b"><a class="btn" href="contact.html">Request a quote</a><a class="btn wa" href="{WA}">WhatsApp {PHONE}</a></div></div></section>'''
 
 def footer():
-    col = lambda t, links: f'<div><h4>{t}</h4><ul>' + "".join(f'<li><a href="{f}">{esc(n)}</a></li>' for f,n in links) + '</ul></div>'
+    col = lambda t, links: f'<div><h3>{t}</h3><ul>' + "".join(f'<li><a href="{f}">{esc(n)}</a></li>' for f,n in links) + '</ul></div>'
     veh = [(v["slug"]+".html", v["kw"]) for v in VEHICLES]
     srv = [(s["slug"]+".html", s["nav"]) for s in S]
     cit = [(c["slug"]+".html", f'Bus rental {c["city"]}') for c in C]
